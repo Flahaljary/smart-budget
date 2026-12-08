@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مساعد الميزانية الذكي</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --bg-grad: radial-gradient(circle at top right, #e0e7ff 0%, #f1f5f9 45%, #f8fafc 100%);
+      --card: #ffffff;
+      --surface: #f8fafc;
+      --surface-border: #edf2f7;
+      --row-hover: #f8fafc;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --green-hover: #15803d;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --red-hover: #b91c1c;
+      --amber: #eab308;
+      --orange-red: #ea580c;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --track: #e2e8f0;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.05), 0 4px 10px -2px rgba(15, 23, 42, 0.03);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --bg-grad: radial-gradient(circle at top right, #172554 0%, #0b1120 48%, #090d16 100%);
+      --card: #111827;
+      --surface: #1e293b;
+      --surface-border: #283548;
+      --row-hover: #192334;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.16);
+      --green-hover: #16a34a;
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --red-hover: #dc2626;
+      --amber: #facc15;
+      --orange-red: #fb923c;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #1e293b;
+      --track: #263244;
+      --shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-grad);
+      color: var(--text);
+      padding: 20px 14px 44px;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Header */
+    header {
+      background: var(--card);
+      padding: 18px 20px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .switcher-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: 10px;
+    }
+
+    .switcher-btn {
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 7px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.1;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .switcher-btn:hover {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text);
+      transform: none;
+    }
+
+    .switcher-btn.active {
+      background: var(--card);
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    .brand-sub {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .budget-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+
+    .budget-setup {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .top-add-funds {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex: 1;
+      width: 100%;
+    }
+
+    .top-add-funds input {
+      flex: 1;
+      min-width: 160px;
+    }
+
+    input {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 14.5px;
+      background: var(--surface);
+      color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s, color 0.2s;
+    }
+
+    input:focus {
+      outline: none;
+      background: var(--card);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+    }
+
+    button {
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: none;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+      white-space: nowrap;
+      transition: transform 0.12s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button.secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+
+    button.secondary:hover {
+      background: var(--track);
+    }
+
+    button.btn-green {
+      background: var(--green);
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.22);
+    }
+
+    button.btn-green:hover {
+      background: var(--green-hover);
+    }
+
+    button.btn-red {
+      background: var(--red);
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22);
+    }
+
+    button.btn-red:hover {
+      background: var(--red-hover);
+    }
+
+    /* Summary Card + Compact Side-by-Side Circle Gauges */
+    .summary-card {
+      background: var(--card);
+      padding: 16px 18px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .budget-banner {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+
+    .budget-banner-label {
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .budget-banner-value {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    /* اليمين = المتبقي من الميزانية، اليسار = المستهلك */
+    .gauges-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      direction: ltr;
+    }
+
+    .gauge-box {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .circle-gauge {
+      position: relative;
+      width: 104px;
+      height: 104px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+
+    .circle-gauge svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+      overflow: visible;
+    }
+
+    .gauge-track {
+      fill: none;
+      stroke: var(--track);
+      stroke-width: 9;
+      transition: stroke 0.25s ease;
+    }
+
+    .gauge-progress {
+      fill: none;
+      stroke: var(--green);
+      stroke-width: 9;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.45s ease, stroke 0.35s ease;
+    }
+
+    .gauge-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+
+    .gauge-value {
+      font-size: 13.5px;
+      font-weight: 800;
+      line-height: 1.2;
+      max-width: 84px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transition: color 0.35s ease;
+    }
+
+    .gauge-pct {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .gauge-label {
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .progress-wrap {
+      margin-top: 14px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      background: var(--track);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--green);
+      transition: width 0.35s ease, background-color 0.35s ease;
+    }
+
+    /* Expense Box */
+    .action-box {
+      background: var(--card);
+      padding: 16px 18px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .action-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .dot-red {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--red);
+      display: inline-block;
+    }
+
+    .entry-form {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .entry-form input {
+      flex: 1;
+      min-width: 170px;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    /* Logs */
+    .logs {
+      background: var(--card);
+      padding: 18px 20px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .logs-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .count-pill {
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+    }
+
+    th, td {
+      text-align: start;
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--surface-border);
+      font-size: 13.5px;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 12.5px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody tr:hover {
+      background: var(--row-hover);
+    }
+
+    .badge-add {
+      background: var(--green-soft);
+      color: var(--green);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-exp {
+      background: var(--red-soft);
+      color: var(--red);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    button.delete-btn {
+      background: transparent;
+      color: var(--red);
+      padding: 6px 10px;
+      font-size: 12.5px;
+      box-shadow: none;
+    }
+
+    button.delete-btn:hover {
+      background: var(--red-soft);
+      transform: none;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-top">
+        <h1 class="brand-title" id="appTitle">مساعد الميزانية الذكي</h1>
+        <div class="header-actions">
+          <div class="switcher-group">
+            <button type="button" class="switcher-btn active" id="arBtn">ع</button>
+            <button type="button" class="switcher-btn" id="enBtn">E</button>
+          </div>
+          <div class="switcher-group">
+            <button type="button" class="switcher-btn" id="sunBtn">&#9728;&#65039;</button>
+            <button type="button" class="switcher-btn" id="moonBtn">&#127769;</button>
+          </div>
+          <button id="resetBtn" class="secondary">تصفير الكل</button>
+        </div>
+      </div>
+
+      <div class="brand-sub" id="budgetStatusText">
+        أدخل الميزانية واحفظها لتبدأ
+      </div>
+
+      <div class="budget-controls">
+        <div class="budget-setup" id="budgetSetup">
+          <label for="budgetInput" id="budgetLabel" style="font-weight:700; font-size:14px;">الميزانية:</label>
+          <input type="number" id="budgetInput" min="1" step="0.5" placeholder="مثال: 1000" />
+          <button id="saveBudgetBtn">حفظ الميزانية</button>
+        </div>
+
+        <form class="top-add-funds hidden" id="addFundsForm">
+          <input
+            type="text"
+            id="addFundsText"
+            placeholder="مثال: إضافة 200 أو زود الميزانية 150"
+            required
+          />
+          <button type="submit" class="btn-green" id="addFundsBtn">إضافة رصيد للميزانية</button>
+        </form>
+      </div>
+    </header>
+
+    <section class="summary-card">
+      <div class="budget-banner">
+        <span class="budget-banner-label" id="totalBudgetLabel">إجمالي الميزانية</span>
+        <span class="budget-banner-value" id="totalBudgetDisplay">0.00</span>
+      </div>
+
+      <div class="gauges-row">
+        <!-- اليسار: إجمالي المصروفات (المستهلك) -->
+        <div class="gauge-box">
+          <div class="circle-gauge">
+            <svg viewBox="0 0 120 120">
+              <circle class="gauge-track" cx="60" cy="60" r="50"></circle>
+              <circle class="gauge-progress" id="spentRing" cx="60" cy="60" r="50"></circle>
+            </svg>
+            <div class="gauge-center">
+              <div class="gauge-value" id="totalSpentDisplay">0.00</div>
+              <div class="gauge-pct" id="spentRingPct">0% مستهلك</div>
+            </div>
+          </div>
+          <div class="gauge-label" id="spentLabel">إجمالي المصروفات</div>
+        </div>
+
+        <!-- اليمين: المتبقي من الميزانية -->
+        <div class="gauge-box">
+          <div class="circle-gauge">
+            <svg viewBox="0 0 120 120">
+              <circle class="gauge-track" cx="60" cy="60" r="50"></circle>
+              <circle class="gauge-progress" id="remainingRing" cx="60" cy="60" r="50"></circle>
+            </svg>
+            <div class="gauge-center">
+              <div class="gauge-value" id="remainingBudgetDisplay">0.00</div>
+              <div class="gauge-pct" id="remainingRingPct">0% متبقي</div>
+            </div>
+          </div>
+          <div class="gauge-label" id="remainingLabel">المتبقي من الميزانية</div>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="consumptionTitle">نسبة استهلاك الميزانية</span>
+          <span id="spentPercentText">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="action-box">
+      <div class="action-title">
+        <span class="dot-red"></span>
+        <span id="expenseTitle">تسجيل مصروف</span>
+      </div>
+      <form class="entry-form" id="expenseForm">
+        <input
+          type="text"
+          id="expenseText"
+          placeholder="مثال: قهوة 1.500، أو ركبت حافلة بـ 4000"
+          required
+        />
+        <button type="submit" class="btn-red" id="addExpenseBtn">إضافة مصروف</button>
+      </form>
+      <div class="hint" id="expenseHint">
+        يدعم الأرقام العربية والإنجليزية والكسور العشرية (مثال: 12.5 أو ١٢.٥).
+      </div>
+    </section>
+
+    <section class="logs">
+      <div class="logs-header">
+        <strong style="font-size:15.5px;" id="logsTitle">سجل العمليات</strong>
+        <span class="count-pill" id="txCount">0 عملية</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th id="thItem">البيان</th>
+              <th id="thType">النوع</th>
+              <th id="thAmount">المبلغ</th>
+              <th id="thTime">الوقت</th>
+              <th id="thAction">إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="logsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const RADIUS = 50;
+    const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+    const THEME_KEY = "smart_budget_theme_v1";
+    const LANG_KEY = "smart_budget_lang_v1";
+
+    const I18N = {
+      ar: {
+        dir: "rtl",
+        lang: "ar",
+        title: "مساعد الميزانية الذكي",
+        resetBtn: "تصفير",
+        statusUnlocked: "أدخل الميزانية واحفظها لتبدأ",
+        statusLocked: "الميزانية محفوظة — يمكنك إضافة رصيد أو تسجيل مصروفات أو الضغط على 'تصفير'",
+        budgetLabel: "الميزانية:",
+        budgetPlaceholder: "مثال: 1000",
+        saveBudgetBtn: "حفظ الميزانية",
+        addFundsPlaceholder: "مثال: إضافة 200 أو زود الميزانية 150",
+        addFundsBtn: "إضافة رصيد للميزانية",
+        totalBudgetLabel: "إجمالي الميزانية",
+        spentLabel: "إجمالي المصروفات",
+        remainingLabel: "المتبقي من الميزانية",
+        consumedSuffix: "% مستهلك",
+        remainingSuffix: "% متبقي",
+        exceededText: "متجاوز",
+        consumptionTitle: "نسبة استهلاك الميزانية",
+        expenseTitle: "تسجيل مصروف",
+        expensePlaceholder: "مثال: قهوة 1.500، أو ركبت حافلة بـ 4000",
+        addExpenseBtn: "إضافة مصروف",
+        expenseHint: "يدعم الأرقام العربية والإنجليزية والكسور العشرية (مثال: 12.5 أو ١٢.٥).",
+        logsTitle: "سجل العمليات",
+        oneTx: "عملية واحدة",
+        manyTx: (n) => `${n} عمليات`,
+        thItem: "البيان",
+        thType: "النوع",
+        thAmount: "المبلغ",
+        thTime: "الوقت",
+        thAction: "إجراء",
+        depositBadge: "إضافة رصيد",
+        expenseBadge: "مصروف",
+        deleteBtn: "حذف",
+        emptyState: "لا توجد عمليات مسجلة حتى الآن.",
+        errNoAmount: "لم أجد رقماً في النص. يرجى كتابة مبلغ واضح.",
+        errPositiveAmount: "يجب أن يكون المبلغ أكبر من صفر.",
+        errInvalidBudget: "يرجى إدخال ميزانية صحيحة أكبر من صفر.",
+        errNeedBudgetFirst: "يرجى إدخال وحفظ الميزانية أولاً.",
+        confirmReset: "هل أنت متأكد من تصفير الكل؟ سيتم حذف السجل والميزانية وإتاحة إدخال ميزانية جديدة.",
+        locale: "ar-EG"
+      },
+      en: {
+        dir: "ltr",
+        lang: "en",
+        title: "Smart Budget",
+        resetBtn: "Reset",
+        statusUnlocked: "Enter and save your budget to get started",
+        statusLocked: "Budget saved — add funds above, log expenses, or click 'Reset'",
+        budgetLabel: "Budget:",
+        budgetPlaceholder: "e.g. 1000",
+        saveBudgetBtn: "Save Budget",
+        addFundsPlaceholder: "e.g. Add 200 or top up 150",
+        addFundsBtn: "Add Funds to Budget",
+        totalBudgetLabel: "Total Budget",
+        spentLabel: "Total Spent",
+        remainingLabel: "Remaining Budget",
+        consumedSuffix: "% consumed",
+        remainingSuffix: "% remaining",
+        exceededText: "Exceeded",
+        consumptionTitle: "Budget Consumption",
+        expenseTitle: "Log Expense",
+        expensePlaceholder: "e.g. Coffee 1.500 or Bus 4000",
+        addExpenseBtn: "Add Expense",
+        expenseHint: "Supports Arabic and English numerals as well as decimals (e.g. 12.5 or ١٢.٥).",
+        logsTitle: "Transactions Log",
+        oneTx: "1 transaction",
+        manyTx: (n) => `${n} transactions`,
+        thItem: "Description",
+        thType: "Type",
+        thAmount: "Amount",
+        thTime: "Time",
+        thAction: "Action",
+        depositBadge: "Deposit",
+        expenseBadge: "Expense",
+        deleteBtn: "Delete",
+        emptyState: "No transactions recorded yet.",
+        errNoAmount: "No number found in the text. Please enter a clear amount.",
+        errPositiveAmount: "Amount must be greater than zero.",
+        errInvalidBudget: "Please enter a valid budget greater than zero.",
+        errNeedBudgetFirst: "Please enter and save the budget first.",
+        confirmReset: "Are you sure you want to reset everything? All logs and budget will be cleared.",
+        locale: "en-US"
+      }
+    };
+
+    let currentLang = localStorage.getItem(LANG_KEY) || "ar";
+
+    let state = JSON.parse(localStorage.getItem("smart_budget_locked_v1")) || {
+      budget: 0,
+      isBudgetLocked: false,
+      expenses: []
+    };
+
+    function t() {
+      return I18N[currentLang] || I18N.ar;
+    }
+
+    function applyTheme(theme) {
+      const validTheme = theme === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", validTheme);
+      localStorage.setItem(THEME_KEY, validTheme);
+      document.getElementById("sunBtn").classList.toggle("active", validTheme === "light");
+      document.getElementById("moonBtn").classList.toggle("active", validTheme === "dark");
+    }
+
+    function applyLang(lang) {
+      currentLang = lang === "en" ? "en" : "ar";
+      const dict = t();
+      document.documentElement.setAttribute("dir", dict.dir);
+      document.documentElement.setAttribute("lang", dict.lang);
+      document.title = dict.title;
+      localStorage.setItem(LANG_KEY, currentLang);
+
+      document.getElementById("arBtn").classList.toggle("active", currentLang === "ar");
+      document.getElementById("enBtn").classList.toggle("active", currentLang === "en");
+
+      document.getElementById("appTitle").textContent = dict.title;
+      document.getElementById("resetBtn").textContent = dict.resetBtn;
+      document.getElementById("budgetLabel").textContent = dict.budgetLabel;
+      document.getElementById("budgetInput").placeholder = dict.budgetPlaceholder;
+      document.getElementById("saveBudgetBtn").textContent = dict.saveBudgetBtn;
+      document.getElementById("addFundsText").placeholder = dict.addFundsPlaceholder;
+      document.getElementById("addFundsBtn").textContent = dict.addFundsBtn;
+      document.getElementById("totalBudgetLabel").textContent = dict.totalBudgetLabel;
+      document.getElementById("spentLabel").textContent = dict.spentLabel;
+      document.getElementById("remainingLabel").textContent = dict.remainingLabel;
+      document.getElementById("consumptionTitle").textContent = dict.consumptionTitle;
+      document.getElementById("expenseTitle").textContent = dict.expenseTitle;
+      document.getElementById("expenseText").placeholder = dict.expensePlaceholder;
+      document.getElementById("addExpenseBtn").textContent = dict.addExpenseBtn;
+      document.getElementById("expenseHint").textContent = dict.expenseHint;
+      document.getElementById("logsTitle").textContent = dict.logsTitle;
+      document.getElementById("thItem").textContent = dict.thItem;
+      document.getElementById("thType").textContent = dict.thType;
+      document.getElementById("thAmount").textContent = dict.thAmount;
+      document.getElementById("thTime").textContent = dict.thTime;
+      document.getElementById("thAction").textContent = dict.thAction;
+
+      render();
+    }
+
+    document.getElementById("sunBtn").addEventListener("click", () => applyTheme("light"));
+    document.getElementById("moonBtn").addEventListener("click", () => applyTheme("dark"));
+    document.getElementById("arBtn").addEventListener("click", () => applyLang("ar"));
+    document.getElementById("enBtn").addEventListener("click", () => applyLang("en"));
+
+    function saveState() {
+      localStorage.setItem("smart_budget_locked_v1", JSON.stringify(state));
+      render();
+    }
+
+    function extractAmount(text) {
+      const dict = t();
+      const normalized = text.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+      const match = normalized.match(/(\d+(?:[.,]\d+)?)/);
+      if (!match) {
+        throw new Error(dict.errNoAmount);
+      }
+      const amount = parseFloat(match[1].replace(",", "."));
+      if (isNaN(amount) || amount <= 0) {
+        throw new Error(dict.errPositiveAmount);
+      }
+      return {
+        item: text.trim(),
+        amount
+      };
+    }
+
+    function deleteExpense(id) {
+      state.expenses = state.expenses.filter(e => e.id !== id);
+      saveState();
+    }
+
+    function setRing(circleEl, ratio0to1, color) {
+      const clamped = Math.max(0, Math.min(1, ratio0to1));
+      circleEl.style.strokeDasharray = CIRCUMFERENCE;
+      circleEl.style.strokeDashoffset = CIRCUMFERENCE * (1 - clamped);
+      circleEl.style.stroke = color;
+    }
+
+    function getConsumptionColor(pct) {
+      if (pct >= 80) return "var(--red)";
+      if (pct >= 70) return "var(--orange-red)";
+      if (pct >= 50) return "var(--amber)";
+      return "var(--green)";
+    }
+
+    function render() {
+      const dict = t();
+      const totalSpent = state.expenses
+        .filter(e => e.type === "expense")
+        .reduce((sum, e) => sum + e.amount, 0);
+
+      const remaining = state.budget - totalSpent;
+
+      const budgetInput = document.getElementById("budgetInput");
+      const budgetSetup = document.getElementById("budgetSetup");
+      const addFundsForm = document.getElementById("addFundsForm");
+      const statusText = document.getElementById("budgetStatusText");
+
+      budgetInput.value = state.budget > 0 ? state.budget : "";
+      budgetSetup.classList.toggle("hidden", state.isBudgetLocked);
+      addFundsForm.classList.toggle("hidden", !state.isBudgetLocked);
+
+      statusText.textContent = state.isBudgetLocked ? dict.statusLocked : dict.statusUnlocked;
+
+      document.getElementById("totalBudgetDisplay").textContent = state.budget.toFixed(2);
+
+      const rawPct = state.budget > 0 ? (totalSpent / state.budget) * 100 : 0;
+      const statusColor = getConsumptionColor(rawPct);
+
+      // اليسار: دائرة إجمالي المصروفات (المستهلك)
+      const spentRing = document.getElementById("spentRing");
+      const spentEl = document.getElementById("totalSpentDisplay");
+      spentEl.textContent = totalSpent.toFixed(2);
+      spentEl.title = totalSpent.toFixed(2);
+      spentEl.style.color = statusColor;
+      setRing(spentRing, rawPct / 100, statusColor);
+      document.getElementById("spentRingPct").textContent = `${Math.round(rawPct)}${dict.consumedSuffix}`;
+
+      // اليمين: دائرة المتبقي من الميزانية
+      const remRing = document.getElementById("remainingRing");
+      const remEl = document.getElementById("remainingBudgetDisplay");
+      remEl.textContent = remaining.toFixed(2);
+      remEl.title = remaining.toFixed(2);
+      remEl.style.color = remaining < 0 ? "var(--red)" : statusColor;
+
+      const remRatio = state.budget > 0 ? Math.max(0, remaining / state.budget) : 0;
+      setRing(remRing, remRatio, remaining < 0 ? "var(--red)" : statusColor);
+      document.getElementById("remainingRingPct").textContent =
+        remaining < 0 ? dict.exceededText : `${Math.round(remRatio * 100)}${dict.remainingSuffix}`;
+
+      // شريط التقدم
+      const clampedPct = Math.max(0, Math.min(100, rawPct));
+      const progressFill = document.getElementById("progressFill");
+      progressFill.style.width = clampedPct + "%";
+      progressFill.style.background = statusColor;
+      document.getElementById("spentPercentText").textContent = Math.round(rawPct) + "%";
+
+      // عداد العمليات والسجل
+      document.getElementById("txCount").textContent =
+        state.expenses.length === 1 ? dict.oneTx : dict.manyTx(state.expenses.length);
+
+      const logsBody = document.getElementById("logsBody");
+      logsBody.innerHTML = "";
+
+      if (state.expenses.length === 0) {
+        logsBody.innerHTML = `
+          <tr>
+            <td colspan="5" class="empty-state">${dict.emptyState}</td>
+          </tr>
+        `;
+        return;
+      }
+
+      [...state.expenses].reverse().forEach(exp => {
+        const isAdd = exp.type === "deposit";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${exp.item}</td>
+          <td><span class="${isAdd ? "badge-add" : "badge-exp"}">${isAdd ? dict.depositBadge : dict.expenseBadge}</span></td>
+          <td style="color:${isAdd ? "var(--green)" : "var(--red)"};">
+            <strong>${isAdd ? "+" : "-"}${exp.amount.toFixed(2)}</strong>
+          </td>
+          <td style="color:var(--muted);">${exp.time}</td>
+          <td><button class="delete-btn" onclick="deleteExpense(${exp.id})">${dict.deleteBtn}</button></td>
+        `;
+        logsBody.appendChild(tr);
+      });
+    }
+
+    document.getElementById("saveBudgetBtn").addEventListener("click", () => {
+      if (state.isBudgetLocked) return;
+      const val = parseFloat(document.getElementById("budgetInput").value);
+      if (isNaN(val) || val <= 0) {
+        return alert(t().errInvalidBudget);
+      }
+      state.budget = val;
+      state.isBudgetLocked = true;
+      saveState();
+    });
+
+    document.getElementById("addFundsForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!state.isBudgetLocked) {
+        return alert(t().errNeedBudgetFirst);
+      }
+      const input = document.getElementById("addFundsText");
+      const text = input.value.trim();
+      if (!text) return;
+
+      try {
+        const parsed = extractAmount(text);
+        state.budget += parsed.amount;
+        state.expenses.push({
+          id: Date.now(),
+          type: "deposit",
+          item: parsed.item,
+          amount: parsed.amount,
+          time: new Date().toLocaleTimeString(t().locale, { hour: "2-digit", minute: "2-digit" })
+        });
+        input.value = "";
+        saveState();
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    document.getElementById("expenseForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!state.isBudgetLocked) {
+        return alert(t().errNeedBudgetFirst);
+      }
+      const input = document.getElementById("expenseText");
+      const text = input.value.trim();
+      if (!text) return;
+
+      try {
+        const parsed = extractAmount(text);
+        state.expenses.push({
+          id: Date.now(),
+          type: "expense",
+          item: parsed.item,
+          amount: parsed.amount,
+          time: new Date().toLocaleTimeString(t().locale, { hour: "2-digit", minute: "2-digit" })
+        });
+        input.value = "";
+        saveState();
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (confirm(t().confirmReset)) {
+        state = {
+          budget: 0,
+          isBudgetLocked: false,
+          expenses: []
+        };
+        saveState();
+      }
+    });
+
+    applyTheme(localStorage.getItem(THEME_KEY) || "light");
+    applyLang(currentLang);
+  </script>
+</body>
+</html>
