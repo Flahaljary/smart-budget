@@ -31,6 +31,9 @@ jobs:
             npx cap add android
           fi
           npx cap copy android
+          if [ -f "resources/icon.png" ]; then
+            npx capacitor-assets generate --android --assetPath resources
+          fi
 
       - name: Build Debug APK
         run: |
