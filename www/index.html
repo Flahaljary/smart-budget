@@ -546,6 +546,58 @@
       color: var(--muted);
       font-size: 13.5px;
     }
+
+    .logs-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 4px 0 10px;
+    }
+
+    .logs-actions button {
+      padding: 9px 14px;
+      font-size: 12.5px;
+    }
+
+    .range-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      width: 100%;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .range-row input {
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 6px 4px 10px;
+      font-size: 12.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip button {
+      background: transparent;
+      color: var(--red);
+      padding: 0 6px;
+      font-size: 15px;
+      line-height: 1;
+      box-shadow: none;
+    }
+    .chip button:hover { background: var(--red-soft); transform: none; }
+
+    td.dt {
+      white-space: nowrap;
+    }
   </style>
 </head>
 <body>
@@ -662,6 +714,24 @@
         <strong style="font-size:15.5px;" id="logsTitle">سجل العمليات</strong>
         <span class="count-pill" id="txCount">0 عملية</span>
       </div>
+      <div class="logs-actions">
+        <button type="button" class="btn-green" id="shareDayBtn">مشاركة ميزانية اليوم (PDF)</button>
+        <button type="button" id="shareMonthBtn">مشاركة ميزانية الشهر (PDF)</button>
+        <div class="range-row">
+          <label for="rangeFrom" id="rangeFromLbl">من</label>
+          <input type="date" id="rangeFrom" />
+          <label for="rangeTo" id="rangeToLbl">إلى</label>
+          <input type="date" id="rangeTo" />
+          <button type="button" id="shareRangeBtn">مشاركة الفترة (PDF)</button>
+        </div>
+        <div class="range-row">
+          <label for="pickDate" id="daysLbl">أيام محددة:</label>
+          <input type="date" id="pickDate" />
+          <button type="button" class="secondary" id="addDayBtn">إضافة يوم</button>
+          <div class="chips" id="dayChips"></div>
+          <button type="button" id="shareDaysBtn">مشاركة الأيام المحددة (PDF)</button>
+        </div>
+      </div>
       <div class="table-wrap">
         <table>
           <thead>
@@ -669,7 +739,7 @@
               <th id="thItem">البيان</th>
               <th id="thType">النوع</th>
               <th id="thAmount">المبلغ</th>
-              <th id="thTime">الوقت</th>
+              <th id="thTime">التاريخ والوقت</th>
               <th id="thAction">إجراء</th>
             </tr>
           </thead>
@@ -715,7 +785,7 @@
         thItem: "البيان",
         thType: "النوع",
         thAmount: "المبلغ",
-        thTime: "الوقت",
+        thTime: "التاريخ والوقت",
         thAction: "إجراء",
         depositBadge: "إضافة رصيد",
         expenseBadge: "مصروف",
@@ -726,7 +796,34 @@
         errInvalidBudget: "يرجى إدخال ميزانية صحيحة أكبر من صفر.",
         errNeedBudgetFirst: "يرجى إدخال وحفظ الميزانية أولاً.",
         confirmReset: "هل أنت متأكد من تصفير الكل؟ سيتم حذف السجل والميزانية وإتاحة إدخال ميزانية جديدة.",
-        locale: "ar-EG"
+        locale: "ar-EG-u-nu-latn",
+        shareDayBtn: "مشاركة ميزانية اليوم (PDF)",
+        shareMonthBtn: "مشاركة ميزانية الشهر (PDF)",
+        rptDayTitle: "تقرير ميزانية اليوم",
+        rptDaysTitle: "تقرير ميزانية أيام محددة",
+        rptNet: "صافي الفترة (إضافات - مصروفات)",
+        daysLbl: "أيام محددة:",
+        addDayBtn: "إضافة يوم",
+        shareDaysBtn: "مشاركة الأيام المحددة (PDF)",
+        errNoDays: "أضف يومًا واحدًا على الأقل أولًا.",
+        rptRangeTitle: "تقرير ميزانية فترة محددة",
+        shareRangeBtn: "مشاركة الفترة (PDF)",
+        rangeFrom: "من",
+        rangeTo: "إلى",
+        errRange: "اختر تاريخ بداية ونهاية صحيحين (البداية قبل النهاية أو تساويها).",
+        rptMonthTitle: "تقرير ميزانية الشهر",
+        rptPeriod: "الفترة",
+        rptGenerated: "تاريخ إصدار التقرير",
+        rptOpening: "الرصيد في بداية الفترة",
+        rptDeposits: "إجمالي الإضافات",
+        rptExpenses: "إجمالي المصروفات",
+        rptClosing: "الرصيد في نهاية الفترة",
+        rptTotalBudget: "إجمالي الميزانية الحالية",
+        rptNo: "#",
+        rptBalance: "الرصيد بعد العملية",
+        rptNoTx: "لا توجد عمليات في هذه الفترة.",
+        rptTxCount: "عدد العمليات",
+        errNoPrint: "تعذّر فتح نافذة الطباعة. افتح الصفحة في متصفح عادي (Chrome أو Safari) وحاول مرة أخرى."
       },
       en: {
         dir: "ltr",
@@ -757,7 +854,7 @@
         thItem: "Description",
         thType: "Type",
         thAmount: "Amount",
-        thTime: "Time",
+        thTime: "Date & Time",
         thAction: "Action",
         depositBadge: "Deposit",
         expenseBadge: "Expense",
@@ -768,17 +865,86 @@
         errInvalidBudget: "Please enter a valid budget greater than zero.",
         errNeedBudgetFirst: "Please enter and save the budget first.",
         confirmReset: "Are you sure you want to reset everything? All logs and budget will be cleared.",
-        locale: "en-US"
+        locale: "en-US",
+        shareDayBtn: "Share Today's Budget (PDF)",
+        shareMonthBtn: "Share This Month's Budget (PDF)",
+        rptDayTitle: "Daily Budget Report",
+        rptDaysTitle: "Selected Days Budget Report",
+        rptNet: "Net of period (deposits - expenses)",
+        daysLbl: "Specific days:",
+        addDayBtn: "Add day",
+        shareDaysBtn: "Share Selected Days (PDF)",
+        errNoDays: "Add at least one day first.",
+        rptRangeTitle: "Custom Period Budget Report",
+        shareRangeBtn: "Share Period (PDF)",
+        rangeFrom: "From",
+        rangeTo: "To",
+        errRange: "Choose a valid start and end date (start must not be after end).",
+        rptMonthTitle: "Monthly Budget Report",
+        rptPeriod: "Period",
+        rptGenerated: "Report generated",
+        rptOpening: "Opening balance",
+        rptDeposits: "Total deposits",
+        rptExpenses: "Total expenses",
+        rptClosing: "Closing balance",
+        rptTotalBudget: "Current total budget",
+        rptNo: "#",
+        rptBalance: "Balance after",
+        rptNoTx: "No transactions in this period.",
+        rptTxCount: "Transactions",
+        errNoPrint: "Could not open the print dialog. Open the page in a regular browser (Chrome or Safari) and try again."
       }
     };
 
     let currentLang = localStorage.getItem(LANG_KEY) || "ar";
 
-    let state = JSON.parse(localStorage.getItem("smart_budget_locked_v1")) || {
-      budget: 0,
-      isBudgetLocked: false,
-      expenses: []
-    };
+    const STATE_KEY = "smart_budget_locked_v1";
+
+    // تحميل آمن للبيانات: لا ينهار التطبيق إذا كانت البيانات تالفة،
+    // ويضيف الطابع الزمني للعمليات القديمة (المعرّف القديم كان Date.now()).
+    function loadState() {
+      const fresh = { budget: 0, isBudgetLocked: false, expenses: [] };
+      try {
+        const raw = JSON.parse(localStorage.getItem(STATE_KEY));
+        if (!raw || typeof raw !== "object") return fresh;
+        const expenses = (Array.isArray(raw.expenses) ? raw.expenses : [])
+          .filter(e => e && isFinite(e.amount) && (e.type === "expense" || e.type === "deposit"));
+        expenses.forEach(e => {
+          e.amount = Number(e.amount);
+          e.ts = Number(e.ts) || Number(e.id) || Date.now();
+        });
+        return {
+          budget: Number(raw.budget) || 0,
+          isBudgetLocked: !!raw.isBudgetLocked,
+          expenses
+        };
+      } catch (_) {
+        return fresh;
+      }
+    }
+
+    let state = loadState();
+
+    // معرّف فريد حتى لو أُضيفت عمليتان في نفس الميلي ثانية
+    let lastId = 0;
+    function newId() {
+      lastId = Math.max(Date.now(), lastId + 1);
+      return lastId;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function formatDateTime(ts) {
+      const d = new Date(ts);
+      const loc = t().locale;
+      const date = d.toLocaleDateString(loc, { year: "numeric", month: "2-digit", day: "2-digit" });
+      const time = d.toLocaleTimeString(loc, { hour: "2-digit", minute: "2-digit" });
+      return `${date} - ${time}`;
+    }
 
     function t() {
       return I18N[currentLang] || I18N.ar;
@@ -824,6 +990,14 @@
       document.getElementById("thAmount").textContent = dict.thAmount;
       document.getElementById("thTime").textContent = dict.thTime;
       document.getElementById("thAction").textContent = dict.thAction;
+      document.getElementById("shareDayBtn").textContent = dict.shareDayBtn;
+      document.getElementById("shareMonthBtn").textContent = dict.shareMonthBtn;
+      document.getElementById("shareRangeBtn").textContent = dict.shareRangeBtn;
+      document.getElementById("rangeFromLbl").textContent = dict.rangeFrom;
+      document.getElementById("daysLbl").textContent = dict.daysLbl;
+      document.getElementById("addDayBtn").textContent = dict.addDayBtn;
+      document.getElementById("shareDaysBtn").textContent = dict.shareDaysBtn;
+      document.getElementById("rangeToLbl").textContent = dict.rangeTo;
 
       render();
     }
@@ -834,18 +1008,31 @@
     document.getElementById("enBtn").addEventListener("click", () => applyLang("en"));
 
     function saveState() {
-      localStorage.setItem("smart_budget_locked_v1", JSON.stringify(state));
+      try {
+        localStorage.setItem(STATE_KEY, JSON.stringify(state));
+      } catch (_) { /* التخزين غير متاح: يستمر التطبيق دون حفظ */ }
       render();
     }
 
     function extractAmount(text) {
       const dict = t();
-      const normalized = text.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
-      const match = normalized.match(/(\d+(?:[.,]\d+)?)/);
+      const normalized = text
+        .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+        .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+        .replace(/٫/g, ".")
+        .replace(/[٬،]/g, ",");
+      // يدعم 1,500 و 1,500,000 كفواصل آلاف، و 12.5 أو 12,5 ككسور
+      const match = normalized.match(/\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:[.,]\d+)?/);
       if (!match) {
         throw new Error(dict.errNoAmount);
       }
-      const amount = parseFloat(match[1].replace(",", "."));
+      let numStr = match[0];
+      if (/^\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(numStr)) {
+        numStr = numStr.replace(/,/g, "");
+      } else {
+        numStr = numStr.replace(",", ".");
+      }
+      const amount = parseFloat(numStr);
       if (isNaN(amount) || amount <= 0) {
         throw new Error(dict.errPositiveAmount);
       }
@@ -856,6 +1043,11 @@
     }
 
     function deleteExpense(id) {
+      const target = state.expenses.find(e => e.id === id);
+      // حذف عملية إضافة رصيد يجب أن يُنقص الميزانية أيضاً
+      if (target && target.type === "deposit") {
+        state.budget -= target.amount;
+      }
       state.expenses = state.expenses.filter(e => e.id !== id);
       saveState();
     }
@@ -946,12 +1138,12 @@
         const isAdd = exp.type === "deposit";
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td>${exp.item}</td>
+          <td>${escapeHtml(exp.item)}</td>
           <td><span class="${isAdd ? "badge-add" : "badge-exp"}">${isAdd ? dict.depositBadge : dict.expenseBadge}</span></td>
           <td style="color:${isAdd ? "var(--green)" : "var(--red)"};">
             <strong>${isAdd ? "+" : "-"}${exp.amount.toFixed(2)}</strong>
           </td>
-          <td style="color:var(--muted);">${exp.time}</td>
+          <td class="dt" style="color:var(--muted);">${formatDateTime(exp.ts)}</td>
           <td><button class="delete-btn" onclick="deleteExpense(${exp.id})">${dict.deleteBtn}</button></td>
         `;
         logsBody.appendChild(tr);
@@ -982,11 +1174,11 @@
         const parsed = extractAmount(text);
         state.budget += parsed.amount;
         state.expenses.push({
-          id: Date.now(),
+          id: newId(),
           type: "deposit",
           item: parsed.item,
           amount: parsed.amount,
-          time: new Date().toLocaleTimeString(t().locale, { hour: "2-digit", minute: "2-digit" })
+          ts: Date.now()
         });
         input.value = "";
         saveState();
@@ -1007,11 +1199,11 @@
       try {
         const parsed = extractAmount(text);
         state.expenses.push({
-          id: Date.now(),
+          id: newId(),
           type: "expense",
           item: parsed.item,
           amount: parsed.amount,
-          time: new Date().toLocaleTimeString(t().locale, { hour: "2-digit", minute: "2-digit" })
+          ts: Date.now()
         });
         input.value = "";
         saveState();
@@ -1029,6 +1221,224 @@
         };
         saveState();
       }
+    });
+
+    // ---------- تقرير PDF (اليوم / الشهر) ----------
+    function parseDay(s) {
+      const [y, m, d] = s.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+    function dayStr(ts) {
+      const n = new Date(ts);
+      return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+    }
+
+    function periodBounds(kind, range) {
+      if (kind === "days") {
+        const sd = parseDay(range.dates[0]);
+        const ld = parseDay(range.dates[range.dates.length - 1]);
+        return { start: sd.getTime(), end: new Date(ld.getFullYear(), ld.getMonth(), ld.getDate() + 1).getTime(), startDate: sd };
+      }
+      if (kind === "range") {
+        const [fy, fm, fd] = range.from.split("-").map(Number);
+        const [ty, tm, td] = range.to.split("-").map(Number);
+        const sd = new Date(fy, fm - 1, fd);
+        return { start: sd.getTime(), end: new Date(ty, tm - 1, td + 1).getTime(), startDate: sd };
+      }
+      const n = new Date();
+      const y = n.getFullYear(), m = n.getMonth(), d = n.getDate();
+      const startDate = kind === "month" ? new Date(y, m, 1) : new Date(y, m, d);
+      const endDate = kind === "month" ? new Date(y, m + 1, 1) : new Date(y, m, d + 1);
+      return { start: startDate.getTime(), end: endDate.getTime(), startDate };
+    }
+
+    const money = n => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function buildReportHtml(kind, range) {
+      const d = t();
+      const loc = d.locale;
+      const { start, end, startDate } = periodBounds(kind, range);
+      const all = state.expenses.slice().sort((a, b) => a.ts - b.ts);
+      const sum = (arr, type) => arr.filter(e => e.type === type).reduce((s, e) => s + e.amount, 0);
+
+      const initialBudget = state.budget - sum(all, "deposit");
+      const before = all.filter(e => e.ts < start);
+      const inPeriod = kind === "days"
+        ? all.filter(e => range.dates.includes(dayStr(e.ts)))
+        : all.filter(e => e.ts >= start && e.ts < end);
+      const opening = initialBudget + sum(before, "deposit") - sum(before, "expense");
+      const dep = sum(inPeriod, "deposit");
+      const exp = sum(inPeriod, "expense");
+      const closing = opening + dep - exp;
+
+      const fmtD = dt => dt.toLocaleDateString(loc, { year: "numeric", month: "2-digit", day: "2-digit" });
+      const periodLabel = kind === "days"
+        ? range.dates.map(x => fmtD(parseDay(x))).join(" ، ")
+        : kind === "range"
+        ? `${d.rangeFrom} ${fmtD(startDate)} ${d.rangeTo} ${fmtD(new Date(end - 1))}`
+        : kind === "month"
+        ? startDate.toLocaleDateString(loc, { year: "numeric", month: "long" })
+        : startDate.toLocaleDateString(loc, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+      const title = kind === "days" ? d.rptDaysTitle : kind === "range" ? d.rptRangeTitle : kind === "month" ? d.rptMonthTitle : d.rptDayTitle;
+      const generated = new Date().toLocaleString(loc, {
+        year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit"
+      });
+
+      // الرصيد الفعلي بعد كل عملية (يشمل العمليات خارج الأيام المختارة)
+      const balAfter = new Map();
+      let bal = initialBudget;
+      all.forEach(e => { bal += e.type === "deposit" ? e.amount : -e.amount; balAfter.set(e.id, bal); });
+      const rows = inPeriod.map((e, i) => {
+        const isAdd = e.type === "deposit";
+        const running = balAfter.get(e.id);
+        return `<tr>
+          <td class="c">${i + 1}</td>
+          <td class="nw">${escapeHtml(formatDateTime(e.ts))}</td>
+          <td>${escapeHtml(e.item)}</td>
+          <td class="c ${isAdd ? "pos" : "neg"}">${isAdd ? d.depositBadge : d.expenseBadge}</td>
+          <td class="c ${isAdd ? "pos" : "neg"}">${isAdd ? "+" : "-"}${money(e.amount)}</td>
+          <td class="c ${running < 0 ? "neg" : ""}">${money(running)}</td>
+        </tr>`;
+      }).join("");
+
+      const body = inPeriod.length
+        ? `<table class="tx">
+            <thead><tr>
+              <th>${d.rptNo}</th><th>${d.thTime}</th><th>${d.thItem}</th>
+              <th>${d.thType}</th><th>${d.thAmount}</th><th>${d.rptBalance}</th>
+            </tr></thead>
+            <tbody>${rows}</tbody>
+          </table>`
+        : `<p class="empty">${d.rptNoTx}</p>`;
+
+      const fileName = kind === "days" ? `budget-days-${range.dates[0]}_${range.dates.length}days` : kind === "range" ? `budget-${range.from}_to_${range.to}` : `budget-${kind}-${startDate.getFullYear()}-${String(startDate.getMonth() + 1).padStart(2, "0")}` +
+        (kind === "day" ? `-${String(startDate.getDate()).padStart(2, "0")}` : "");
+
+      return `<!DOCTYPE html>
+<html lang="${d.lang}" dir="${d.dir}">
+<head>
+<meta charset="UTF-8">
+<title>${fileName}</title>
+<style>
+  @page { size: A4; margin: 14mm; }
+  * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+  body { margin: 0; color: #0f172a; font-size: 12.5px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  h1 { margin: 0 0 4px; font-size: 22px; color: #1d4ed8; }
+  .meta { color: #64748b; margin-bottom: 14px; line-height: 1.7; }
+  table { width: 100%; border-collapse: collapse; }
+  .sum { margin-bottom: 18px; }
+  .sum td { padding: 8px 12px; border: 1px solid #cbd5e1; }
+  .sum td:first-child { background: #f1f5f9; font-weight: 700; width: 55%; }
+  .sum .big td { font-size: 14px; font-weight: 800; }
+  .tx th { background: #1d4ed8; color: #fff; padding: 8px 6px; border: 1px solid #1d4ed8; font-size: 12px; }
+  .tx td { padding: 7px 6px; border: 1px solid #cbd5e1; vertical-align: top; }
+  .tx tbody tr:nth-child(even) td { background: #f8fafc; }
+  thead { display: table-header-group; }
+  tr { page-break-inside: avoid; }
+  .c { text-align: center; }
+  .nw { white-space: nowrap; }
+  .pos { color: #15803d; font-weight: 700; }
+  .neg { color: #b91c1c; font-weight: 700; }
+  .empty { text-align: center; color: #64748b; padding: 24px; border: 1px dashed #cbd5e1; }
+</style>
+</head>
+<body>
+  <h1>${title}</h1>
+  <div class="meta">
+    ${d.rptPeriod}: <strong>${escapeHtml(periodLabel)}</strong><br>
+    ${d.rptGenerated}: ${escapeHtml(generated)}
+  </div>
+  <table class="sum">
+    ${kind === "days" ? "" : `<tr><td>${d.rptOpening}</td><td class="c">${money(opening)}</td></tr>`}
+    <tr><td>${d.rptDeposits}</td><td class="c pos">+${money(dep)}</td></tr>
+    <tr><td>${d.rptExpenses}</td><td class="c neg">-${money(exp)}</td></tr>
+    ${kind === "days"
+      ? `<tr class="big"><td>${d.rptNet}</td><td class="c">${money(dep - exp)}</td></tr>`
+      : `<tr class="big"><td>${d.rptClosing}</td><td class="c ${closing < 0 ? "neg" : ""}">${money(closing)}</td></tr>`}
+    <tr><td>${d.rptTotalBudget}</td><td class="c">${money(state.budget)}</td></tr>
+    <tr><td>${d.rptTxCount}</td><td class="c">${inPeriod.length}</td></tr>
+  </table>
+  ${body}
+</body>
+</html>`;
+    }
+
+    // يفتح نافذة الطباعة/المشاركة: اختر "حفظ كـ PDF" أو "مشاركة" من النافذة
+    function shareReport(kind, range) {
+      const html = buildReportHtml(kind, range);
+      const old = document.getElementById("reportFrame");
+      if (old) old.remove();
+      const frame = document.createElement("iframe");
+      frame.id = "reportFrame";
+      frame.style.cssText = "position:fixed;left:-9999px;top:0;width:800px;height:600px;border:0;";
+      document.body.appendChild(frame);
+      try {
+        const doc = frame.contentWindow.document;
+        doc.open();
+        doc.write(html);
+        doc.close();
+        setTimeout(() => {
+          try {
+            frame.contentWindow.focus();
+            frame.contentWindow.print();
+          } catch (_) {
+            alert(t().errNoPrint);
+          }
+        }, 350);
+      } catch (_) {
+        alert(t().errNoPrint);
+      }
+    }
+
+    document.getElementById("shareDayBtn").addEventListener("click", () => shareReport("day"));
+    document.getElementById("shareMonthBtn").addEventListener("click", () => shareReport("month"));
+
+    function todayStr() {
+      const n = new Date();
+      return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+    }
+    document.getElementById("rangeFrom").value = todayStr();
+    document.getElementById("rangeTo").value = todayStr();
+    document.getElementById("shareRangeBtn").addEventListener("click", () => {
+      const from = document.getElementById("rangeFrom").value;
+      const to = document.getElementById("rangeTo").value;
+      if (!from || !to || from > to) return alert(t().errRange);
+      shareReport("range", { from, to });
+    });
+
+    // ---------- أيام محددة غير متتالية ----------
+    let selectedDays = [];
+    function renderDays() {
+      const box = document.getElementById("dayChips");
+      box.innerHTML = "";
+      selectedDays.forEach(ds => {
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        chip.textContent = parseDay(ds).toLocaleDateString(t().locale, { year: "numeric", month: "2-digit", day: "2-digit" }) + " ";
+        const x = document.createElement("button");
+        x.type = "button";
+        x.textContent = "×";
+        x.addEventListener("click", () => {
+          selectedDays = selectedDays.filter(v => v !== ds);
+          renderDays();
+        });
+        chip.appendChild(x);
+        box.appendChild(chip);
+      });
+    }
+    document.getElementById("pickDate").value = dayStr(Date.now());
+    document.getElementById("addDayBtn").addEventListener("click", () => {
+      const v = document.getElementById("pickDate").value;
+      if (!v) return;
+      if (!selectedDays.includes(v)) {
+        selectedDays.push(v);
+        selectedDays.sort();
+      }
+      renderDays();
+    });
+    document.getElementById("shareDaysBtn").addEventListener("click", () => {
+      if (!selectedDays.length) return alert(t().errNoDays);
+      shareReport("days", { dates: selectedDays.slice() });
     });
 
     applyTheme(localStorage.getItem(THEME_KEY) || "light");
