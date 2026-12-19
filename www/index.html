@@ -1459,7 +1459,19 @@
       const pages = [];
       let c, ctx, y;
 
+      // يحوّل الصفحة الحالية إلى JPEG ثم يفرّغ ذاكرتها فورًا (ذاكرة ثابتة مهما زادت الصفحات)
+      const finishPage = () => {
+        if (!c) return;
+        const bin = atob(c.toDataURL("image/jpeg", 0.92).split(",")[1]);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        pages.push({ bytes, w: c.width, h: c.height });
+        c.width = 0;
+        c.height = 0;
+        c = null;
+      };
       const newPage = () => {
+        finishPage();
         c = document.createElement("canvas");
         c.width = W; c.height = H;
         ctx = c.getContext("2d");
@@ -1467,7 +1479,6 @@
         ctx.fillRect(0, 0, W, H);
         ctx.direction = d.dir;
         ctx.textBaseline = "middle";
-        pages.push(c);
         y = M;
       };
       const colRect = (i, widths) => {
@@ -1566,10 +1577,11 @@
           y += h;
         });
       }
+      finishPage();
       return pages;
     }
 
-    function buildPdf(canvases) {
+    function buildPdf(pageImages) {
       const enc = new TextEncoder();
       const chunks = [];
       let len = 0;
@@ -1580,12 +1592,7 @@
         len += b.length;
       };
       const obj = (n, fn) => { offsets[n] = len; push(`${n} 0 obj\n`); fn(); push("endobj\n"); };
-      const jpegs = canvases.map(cv => {
-        const bin = atob(cv.toDataURL("image/jpeg", 0.92).split(",")[1]);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        return { bytes, w: cv.width, h: cv.height };
-      });
+      const jpegs = pageImages;
       const nObj = 2 + jpegs.length * 3;
       push("%PDF-1.4\n");
       obj(1, () => push("<< /Type /Catalog /Pages 2 0 R >>\n"));
