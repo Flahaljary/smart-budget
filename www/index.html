@@ -595,6 +595,19 @@
     }
     .chip button:hover { background: var(--red-soft); transform: none; }
 
+    .more-wrap {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .more-wrap button {
+      padding: 9px 16px;
+      font-size: 13px;
+    }
+
     td.dt {
       white-space: nowrap;
     }
@@ -746,6 +759,20 @@
           <tbody id="logsBody"></tbody>
         </table>
       </div>
+      <div class="more-wrap hidden" id="moreWrap">
+        <button type="button" class="secondary" id="moreBtn"></button>
+        <button type="button" class="secondary hidden" id="lessBtn"></button>
+      </div>
+    </section>
+
+    <section class="logs" style="margin-top:16px;">
+      <strong style="font-size:15.5px;" id="backupTitle">النسخ الاحتياطي ونقل البيانات</strong>
+      <div class="hint" id="backupHint">صدّر نسخة قبل تغيير هاتفك أو حذف التطبيق، ثم استوردها على الجهاز الجديد.</div>
+      <div class="logs-actions" style="margin-top:12px;">
+        <button type="button" class="btn-green" id="exportBtn">تصدير نسخة احتياطية</button>
+        <button type="button" id="importBtn">استيراد نسخة احتياطية</button>
+        <input type="file" id="importFile" accept=".json,application/json" class="hidden" />
+      </div>
     </section>
   </div>
 
@@ -800,6 +827,15 @@
         shareDayBtn: "مشاركة ميزانية اليوم (PDF)",
         shareMonthBtn: "مشاركة ميزانية الشهر (PDF)",
         rptDayTitle: "تقرير ميزانية اليوم",
+        moreBtn: (shown, total) => `عرض المزيد (${shown} من ${total})`,
+        lessBtn: "عرض الأحدث فقط",
+        backupTitle: "النسخ الاحتياطي ونقل البيانات",
+        backupHint: "صدّر نسخة قبل تغيير هاتفك أو حذف التطبيق، ثم استوردها على الجهاز الجديد.",
+        exportBtn: "تصدير نسخة احتياطية",
+        importBtn: "استيراد نسخة احتياطية",
+        confirmImport: (cur, inc) => `سيتم استبدال البيانات الحالية (${cur} عملية) بالنسخة المستوردة (${inc} عملية). هل تريد المتابعة؟`,
+        importOk: "تم استيراد النسخة الاحتياطية بنجاح.",
+        errImport: "الملف غير صالح. اختر ملف نسخة احتياطية صدّرته من هذا التطبيق.",
         rptDaysTitle: "تقرير ميزانية أيام محددة",
         rptNet: "صافي الفترة (إضافات - مصروفات)",
         daysLbl: "أيام محددة:",
@@ -869,6 +905,15 @@
         shareDayBtn: "Share Today's Budget (PDF)",
         shareMonthBtn: "Share This Month's Budget (PDF)",
         rptDayTitle: "Daily Budget Report",
+        moreBtn: (shown, total) => `Show more (${shown} of ${total})`,
+        lessBtn: "Show latest only",
+        backupTitle: "Backup & Data Transfer",
+        backupHint: "Export a copy before changing your phone or deleting the app, then import it on the new device.",
+        exportBtn: "Export Backup",
+        importBtn: "Import Backup",
+        confirmImport: (cur, inc) => `Current data (${cur} transactions) will be replaced by the backup (${inc} transactions). Continue?`,
+        importOk: "Backup imported successfully.",
+        errImport: "Invalid file. Choose a backup file exported from this app.",
         rptDaysTitle: "Selected Days Budget Report",
         rptNet: "Net of period (deposits - expenses)",
         daysLbl: "Specific days:",
@@ -926,6 +971,8 @@
     let state = loadState();
 
     // معرّف فريد حتى لو أُضيفت عمليتان في نفس الميلي ثانية
+    const LOG_PAGE = 30;
+    let logLimit = LOG_PAGE;
     let lastId = 0;
     function newId() {
       lastId = Math.max(Date.now(), lastId + 1);
@@ -997,6 +1044,10 @@
       document.getElementById("daysLbl").textContent = dict.daysLbl;
       document.getElementById("addDayBtn").textContent = dict.addDayBtn;
       document.getElementById("shareDaysBtn").textContent = dict.shareDaysBtn;
+      document.getElementById("backupTitle").textContent = dict.backupTitle;
+      document.getElementById("backupHint").textContent = dict.backupHint;
+      document.getElementById("exportBtn").textContent = dict.exportBtn;
+      document.getElementById("importBtn").textContent = dict.importBtn;
       document.getElementById("rangeToLbl").textContent = dict.rangeTo;
 
       render();
@@ -1125,6 +1176,14 @@
       const logsBody = document.getElementById("logsBody");
       logsBody.innerHTML = "";
 
+      const totalTx = state.expenses.length;
+      const shownTx = Math.min(logLimit, totalTx);
+      document.getElementById("moreWrap").classList.toggle("hidden", totalTx <= LOG_PAGE);
+      document.getElementById("moreBtn").classList.toggle("hidden", shownTx >= totalTx);
+      document.getElementById("lessBtn").classList.toggle("hidden", logLimit <= LOG_PAGE);
+      document.getElementById("moreBtn").textContent = dict.moreBtn(shownTx, totalTx);
+      document.getElementById("lessBtn").textContent = dict.lessBtn;
+
       if (state.expenses.length === 0) {
         logsBody.innerHTML = `
           <tr>
@@ -1134,7 +1193,7 @@
         return;
       }
 
-      [...state.expenses].reverse().forEach(exp => {
+      [...state.expenses].reverse().slice(0, logLimit).forEach(exp => {
         const isAdd = exp.type === "deposit";
         const tr = document.createElement("tr");
         tr.innerHTML = `
@@ -1627,9 +1686,9 @@
     }
 
     // يحاول بالترتيب: مشاركة النظام (Web Share) ← جسر Capacitor ← جسر Android مخصص ← تنزيل الملف
-    async function deliverPdf(bytes, fileName, title) {
-      const blob = new Blob([bytes], { type: "application/pdf" });
-      const file = new File([blob], fileName + ".pdf", { type: "application/pdf" });
+    async function deliverPdf(bytes, fileName, title, mime = "application/pdf", ext = ".pdf") {
+      const blob = new Blob([bytes], { type: mime });
+      const file = new File([blob], fileName + ext, { type: mime });
 
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({ files: [file], title });
@@ -1637,17 +1696,17 @@
       }
       const P = window.Capacitor && window.Capacitor.Plugins;
       if (P && P.Filesystem && P.Share) {
-        const r = await P.Filesystem.writeFile({ path: fileName + ".pdf", data: bytesToBase64(bytes), directory: "CACHE" });
+        const r = await P.Filesystem.writeFile({ path: fileName + ext, data: bytesToBase64(bytes), directory: "CACHE" });
         await P.Share.share({ title, url: r.uri, dialogTitle: title });
         return "shared";
       }
       if (window.Android && typeof window.Android.sharePdf === "function") {
-        window.Android.sharePdf(bytesToBase64(bytes), fileName + ".pdf", title);
+        window.Android.sharePdf(bytesToBase64(bytes), fileName + ext, title);
         return "shared";
       }
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = fileName + ".pdf";
+      a.download = fileName + ext;
       document.body.appendChild(a);
       a.click();
       setTimeout(() => { a.remove(); URL.revokeObjectURL(a.href); }, 4000);
@@ -1714,6 +1773,52 @@
     document.getElementById("shareDaysBtn").addEventListener("click", () => {
       if (!selectedDays.length) return alert(t().errNoDays);
       shareReport("days", { dates: selectedDays.slice() });
+    });
+
+    // ---------- نسخ احتياطي: تصدير واستيراد ----------
+    document.getElementById("moreBtn").addEventListener("click", () => { logLimit += LOG_PAGE; render(); });
+    document.getElementById("lessBtn").addEventListener("click", () => { logLimit = LOG_PAGE; render(); });
+
+    function parseBackup(text) {
+      const obj = JSON.parse(text);
+      const st = obj && obj.app === "smart-budget" ? obj.state : null;
+      if (!st || typeof st.budget !== "number" || !Array.isArray(st.expenses)) {
+        throw new Error("invalid");
+      }
+      return st;
+    }
+
+    document.getElementById("exportBtn").addEventListener("click", async () => {
+      try {
+        const payload = { app: "smart-budget", version: 1, exportedAt: new Date().toISOString(), state };
+        const bytes = new TextEncoder().encode(JSON.stringify(payload));
+        await deliverPdf(bytes, `smart-budget-backup-${dayStr(Date.now())}`, t().exportBtn, "application/json", ".json");
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+        alert(String(err && err.message || err));
+      }
+    });
+
+    document.getElementById("importBtn").addEventListener("click", () => {
+      document.getElementById("importFile").click();
+    });
+
+    document.getElementById("importFile").addEventListener("change", async (e) => {
+      const input = e.target;
+      const file = input.files && input.files[0];
+      input.value = "";
+      if (!file) return;
+      try {
+        const incoming = parseBackup(await file.text());
+        if (!confirm(t().confirmImport(state.expenses.length, incoming.expenses.length))) return;
+        localStorage.setItem(STATE_KEY, JSON.stringify(incoming));
+        state = loadState();
+        logLimit = LOG_PAGE;
+        saveState();
+        alert(t().importOk);
+      } catch (_) {
+        alert(t().errImport);
+      }
     });
 
     applyTheme(localStorage.getItem(THEME_KEY) || "light");
