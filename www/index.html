@@ -314,8 +314,8 @@
 
     .circle-gauge {
       position: relative;
-      width: 104px;
-      height: 104px;
+      width: 84px;
+      height: 84px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -355,21 +355,22 @@
     }
 
     .gauge-value {
-      font-size: 13.5px;
+      font-size: 16px;
       font-weight: 800;
       line-height: 1.2;
-      max-width: 84px;
+      max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      margin-bottom: 2px;
       transition: color 0.35s ease;
     }
 
     .gauge-pct {
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-top: 2px;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      transition: color 0.35s ease;
     }
 
     .gauge-label {
@@ -608,6 +609,42 @@
       font-size: 13px;
     }
 
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-card {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: var(--shadow);
+    }
+    .modal-title { font-weight: 800; font-size: 15px; margin-bottom: 8px; line-height: 1.6; }
+    .modal-card label { display: block; font-size: 13px; font-weight: 700; margin: 10px 0 4px; }
+    .modal-card input { width: 100%; }
+    .modal-err { color: var(--red); font-size: 13px; margin-top: 10px; line-height: 1.5; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 16px; justify-content: flex-end; }
+    .modal-actions button.secondary { padding: 10px 16px; font-size: 13.5px; }
+    button.edit-btn {
+      background: transparent;
+      color: var(--primary);
+      padding: 6px 10px;
+      font-size: 12.5px;
+      box-shadow: none;
+    }
+    button.edit-btn:hover { background: var(--surface); transform: none; }
+    .edited-tag { font-size: 11px; color: var(--muted); }
+
     td.dt {
       white-space: nowrap;
     }
@@ -638,7 +675,7 @@
       <div class="budget-controls">
         <div class="budget-setup" id="budgetSetup">
           <label for="budgetInput" id="budgetLabel" style="font-weight:700; font-size:14px;">الميزانية:</label>
-          <input type="number" id="budgetInput" min="1" step="0.5" placeholder="مثال: 1000" />
+          <input type="number" id="budgetInput" min="1" step="0.5" />
           <button id="saveBudgetBtn">حفظ الميزانية</button>
         </div>
 
@@ -646,7 +683,6 @@
           <input
             type="text"
             id="addFundsText"
-            placeholder="مثال: إضافة 200 أو زود الميزانية 150"
             required
           />
           <button type="submit" class="btn-green" id="addFundsBtn">إضافة رصيد للميزانية</button>
@@ -669,10 +705,10 @@
               <circle class="gauge-progress" id="spentRing" cx="60" cy="60" r="50"></circle>
             </svg>
             <div class="gauge-center">
-              <div class="gauge-value" id="totalSpentDisplay">0.00</div>
-              <div class="gauge-pct" id="spentRingPct">0% مستهلك</div>
+              <div class="gauge-pct" id="spentRingPct">0%</div>
             </div>
           </div>
+          <div class="gauge-value" id="totalSpentDisplay">0.00</div>
           <div class="gauge-label" id="spentLabel">إجمالي المصروفات</div>
         </div>
 
@@ -684,10 +720,10 @@
               <circle class="gauge-progress" id="remainingRing" cx="60" cy="60" r="50"></circle>
             </svg>
             <div class="gauge-center">
-              <div class="gauge-value" id="remainingBudgetDisplay">0.00</div>
-              <div class="gauge-pct" id="remainingRingPct">0% متبقي</div>
+              <div class="gauge-pct" id="remainingRingPct">0%</div>
             </div>
           </div>
+          <div class="gauge-value" id="remainingBudgetDisplay">0.00</div>
           <div class="gauge-label" id="remainingLabel">المتبقي من الميزانية</div>
         </div>
       </div>
@@ -712,14 +748,10 @@
         <input
           type="text"
           id="expenseText"
-          placeholder="مثال: قهوة 1.500، أو ركبت حافلة بـ 4000"
           required
         />
         <button type="submit" class="btn-red" id="addExpenseBtn">إضافة مصروف</button>
       </form>
-      <div class="hint" id="expenseHint">
-        يدعم الأرقام العربية والإنجليزية والكسور العشرية (مثال: 12.5 أو ١٢.٥).
-      </div>
     </section>
 
     <section class="logs">
@@ -767,13 +799,24 @@
 
     <section class="logs" style="margin-top:16px;">
       <strong style="font-size:15.5px;" id="backupTitle">النسخ الاحتياطي ونقل البيانات</strong>
-      <div class="hint" id="backupHint">صدّر نسخة قبل تغيير هاتفك أو حذف التطبيق، ثم استوردها على الجهاز الجديد.</div>
       <div class="logs-actions" style="margin-top:12px;">
         <button type="button" class="btn-green" id="exportBtn">تصدير نسخة احتياطية</button>
         <button type="button" id="importBtn">استيراد نسخة احتياطية</button>
         <input type="file" id="importFile" accept=".json,application/json" class="hidden" />
       </div>
     </section>
+  </div>
+
+  <div class="modal hidden" id="modal">
+    <div class="modal-card">
+      <div class="modal-title" id="modalTitle"></div>
+      <div id="modalFields"></div>
+      <div class="modal-err hidden" id="modalErr"></div>
+      <div class="modal-actions">
+        <button type="button" class="secondary" id="modalCancel"></button>
+        <button type="button" id="modalOk"></button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -791,9 +834,9 @@
         statusUnlocked: "أدخل الميزانية واحفظها لتبدأ",
         statusLocked: "الميزانية محفوظة — يمكنك إضافة رصيد أو تسجيل مصروفات أو الضغط على 'تصفير'",
         budgetLabel: "الميزانية:",
-        budgetPlaceholder: "مثال: 1000",
+        budgetPlaceholder: "",
         saveBudgetBtn: "حفظ الميزانية",
-        addFundsPlaceholder: "مثال: إضافة 200 أو زود الميزانية 150",
+        addFundsPlaceholder: "",
         addFundsBtn: "إضافة رصيد للميزانية",
         totalBudgetLabel: "إجمالي الميزانية",
         spentLabel: "إجمالي المصروفات",
@@ -803,7 +846,7 @@
         exceededText: "متجاوز",
         consumptionTitle: "نسبة استهلاك الميزانية",
         expenseTitle: "تسجيل مصروف",
-        expensePlaceholder: "مثال: قهوة 1.500، أو ركبت حافلة بـ 4000",
+        expensePlaceholder: "",
         addExpenseBtn: "إضافة مصروف",
         expenseHint: "يدعم الأرقام العربية والإنجليزية والكسور العشرية (مثال: 12.5 أو ١٢.٥).",
         logsTitle: "سجل العمليات",
@@ -827,6 +870,22 @@
         shareDayBtn: "مشاركة ميزانية اليوم (PDF)",
         shareMonthBtn: "مشاركة ميزانية الشهر (PDF)",
         rptDayTitle: "تقرير ميزانية اليوم",
+        editBtn: "تعديل",
+        editTitle: "تعديل العملية",
+        editLabel: "البيان والمبلغ",
+        saveBtn: "حفظ",
+        cancelBtn: "إلغاء",
+        confirmDeleteExp: "هل تريد حذف هذه العملية؟",
+        confirmDeleteDep: "هل تريد حذف هذه الإضافة؟ سيُخصم مبلغها من الميزانية.",
+        editedTag: "معدّلة",
+        pwTitleExport: "كلمة مرور النسخة الاحتياطية (لا يمكن استرجاعها إن نسيتها)",
+        pwTitleImport: "أدخل كلمة مرور النسخة الاحتياطية",
+        pwLabel: "كلمة المرور",
+        pwLabel2: "أعد كتابة كلمة المرور",
+        errPwShort: "كلمة المرور يجب ألا تقل عن 4 أحرف.",
+        errPwMismatch: "كلمتا المرور غير متطابقتين.",
+        errPassword: "كلمة المرور غير صحيحة أو الملف تالف.",
+        errCrypto: "التشفير غير متاح على هذا الجهاز.",
         moreBtn: (shown, total) => `عرض المزيد (${shown} من ${total})`,
         lessBtn: "عرض الأحدث فقط",
         backupTitle: "النسخ الاحتياطي ونقل البيانات",
@@ -869,9 +928,9 @@
         statusUnlocked: "Enter and save your budget to get started",
         statusLocked: "Budget saved — add funds above, log expenses, or click 'Reset'",
         budgetLabel: "Budget:",
-        budgetPlaceholder: "e.g. 1000",
+        budgetPlaceholder: "",
         saveBudgetBtn: "Save Budget",
-        addFundsPlaceholder: "e.g. Add 200 or top up 150",
+        addFundsPlaceholder: "",
         addFundsBtn: "Add Funds to Budget",
         totalBudgetLabel: "Total Budget",
         spentLabel: "Total Spent",
@@ -881,7 +940,7 @@
         exceededText: "Exceeded",
         consumptionTitle: "Budget Consumption",
         expenseTitle: "Log Expense",
-        expensePlaceholder: "e.g. Coffee 1.500 or Bus 4000",
+        expensePlaceholder: "",
         addExpenseBtn: "Add Expense",
         expenseHint: "Supports Arabic and English numerals as well as decimals (e.g. 12.5 or ١٢.٥).",
         logsTitle: "Transactions Log",
@@ -905,6 +964,22 @@
         shareDayBtn: "Share Today's Budget (PDF)",
         shareMonthBtn: "Share This Month's Budget (PDF)",
         rptDayTitle: "Daily Budget Report",
+        editBtn: "Edit",
+        editTitle: "Edit Transaction",
+        editLabel: "Description and amount",
+        saveBtn: "Save",
+        cancelBtn: "Cancel",
+        confirmDeleteExp: "Delete this transaction?",
+        confirmDeleteDep: "Delete this deposit? Its amount will be deducted from the budget.",
+        editedTag: "edited",
+        pwTitleExport: "Backup password (it cannot be recovered if forgotten)",
+        pwTitleImport: "Enter the backup password",
+        pwLabel: "Password",
+        pwLabel2: "Repeat password",
+        errPwShort: "Password must be at least 4 characters.",
+        errPwMismatch: "Passwords do not match.",
+        errPassword: "Wrong password or corrupted file.",
+        errCrypto: "Encryption is not available on this device.",
         moreBtn: (shown, total) => `Show more (${shown} of ${total})`,
         lessBtn: "Show latest only",
         backupTitle: "Backup & Data Transfer",
@@ -1030,7 +1105,6 @@
       document.getElementById("expenseTitle").textContent = dict.expenseTitle;
       document.getElementById("expenseText").placeholder = dict.expensePlaceholder;
       document.getElementById("addExpenseBtn").textContent = dict.addExpenseBtn;
-      document.getElementById("expenseHint").textContent = dict.expenseHint;
       document.getElementById("logsTitle").textContent = dict.logsTitle;
       document.getElementById("thItem").textContent = dict.thItem;
       document.getElementById("thType").textContent = dict.thType;
@@ -1045,7 +1119,6 @@
       document.getElementById("addDayBtn").textContent = dict.addDayBtn;
       document.getElementById("shareDaysBtn").textContent = dict.shareDaysBtn;
       document.getElementById("backupTitle").textContent = dict.backupTitle;
-      document.getElementById("backupHint").textContent = dict.backupHint;
       document.getElementById("exportBtn").textContent = dict.exportBtn;
       document.getElementById("importBtn").textContent = dict.importBtn;
       document.getElementById("rangeToLbl").textContent = dict.rangeTo;
@@ -1091,6 +1164,77 @@
         item: text.trim(),
         amount
       };
+    }
+
+    function showModal({ title, fields, okText, validate }) {
+      return new Promise(resolve => {
+        const m = document.getElementById("modal");
+        const box = document.getElementById("modalFields");
+        const err = document.getElementById("modalErr");
+        const ok = document.getElementById("modalOk");
+        const cancel = document.getElementById("modalCancel");
+        document.getElementById("modalTitle").textContent = title;
+        box.innerHTML = "";
+        err.classList.add("hidden");
+        const inputs = {};
+        fields.forEach(f => {
+          const l = document.createElement("label");
+          l.textContent = f.label;
+          const i = document.createElement("input");
+          i.type = f.type || "text";
+          i.value = f.value || "";
+          if (f.type === "password") i.autocomplete = "off";
+          i.addEventListener("keydown", ev => { if (ev.key === "Enter") ok.click(); });
+          inputs[f.id] = i;
+          box.appendChild(l);
+          box.appendChild(i);
+        });
+        ok.textContent = okText;
+        cancel.textContent = t().cancelBtn;
+        const close = v => { m.classList.add("hidden"); ok.onclick = null; cancel.onclick = null; resolve(v); };
+        ok.onclick = () => {
+          const vals = {};
+          Object.keys(inputs).forEach(k => { vals[k] = inputs[k].value; });
+          const e = validate ? validate(vals) : null;
+          if (e) { err.textContent = e; err.classList.remove("hidden"); return; }
+          close(vals);
+        };
+        cancel.onclick = () => close(null);
+        m.classList.remove("hidden");
+        setTimeout(() => { const f1 = box.querySelector("input"); if (f1) f1.focus(); }, 50);
+      });
+    }
+
+    // تعديل عملية: إعادة استخراج المبلغ من النص، وتعديل الميزانية إذا كانت إضافة رصيد
+    function applyEdit(id, newText) {
+      const e = state.expenses.find(x => x.id === id);
+      if (!e) return null;
+      let parsed;
+      try { parsed = extractAmount(newText); } catch (err) { return err.message; }
+      if (e.type === "deposit") state.budget += parsed.amount - e.amount;
+      e.item = parsed.item;
+      e.amount = parsed.amount;
+      e.editedAt = Date.now();
+      saveState();
+      return null;
+    }
+
+    async function editTransaction(id) {
+      const e = state.expenses.find(x => x.id === id);
+      if (!e) return;
+      const vals = await showModal({
+        title: t().editTitle,
+        fields: [{ id: "text", label: t().editLabel, value: e.item }],
+        okText: t().saveBtn,
+        validate: v => { try { extractAmount(v.text.trim()); return null; } catch (err) { return err.message; } }
+      });
+      if (vals) applyEdit(id, vals.text.trim());
+    }
+
+    function confirmDelete(id) {
+      const e = state.expenses.find(x => x.id === id);
+      if (!e) return;
+      if (confirm(e.type === "deposit" ? t().confirmDeleteDep : t().confirmDeleteExp)) deleteExpense(id);
     }
 
     function deleteExpense(id) {
@@ -1148,7 +1292,9 @@
       spentEl.title = totalSpent.toFixed(2);
       spentEl.style.color = statusColor;
       setRing(spentRing, rawPct / 100, statusColor);
-      document.getElementById("spentRingPct").textContent = `${Math.round(rawPct)}${dict.consumedSuffix}`;
+      const spentPctEl = document.getElementById("spentRingPct");
+      spentPctEl.textContent = `${Math.round(rawPct)}%`;
+      spentPctEl.style.color = statusColor;
 
       // اليمين: دائرة المتبقي من الميزانية
       const remRing = document.getElementById("remainingRing");
@@ -1159,8 +1305,9 @@
 
       const remRatio = state.budget > 0 ? Math.max(0, remaining / state.budget) : 0;
       setRing(remRing, remRatio, remaining < 0 ? "var(--red)" : statusColor);
-      document.getElementById("remainingRingPct").textContent =
-        remaining < 0 ? dict.exceededText : `${Math.round(remRatio * 100)}${dict.remainingSuffix}`;
+      const remPctEl = document.getElementById("remainingRingPct");
+      remPctEl.textContent = remaining < 0 ? dict.exceededText : `${Math.round(remRatio * 100)}%`;
+      remPctEl.style.color = remaining < 0 ? "var(--red)" : statusColor;
 
       // شريط التقدم
       const clampedPct = Math.max(0, Math.min(100, rawPct));
@@ -1202,8 +1349,8 @@
           <td style="color:${isAdd ? "var(--green)" : "var(--red)"};">
             <strong dir="ltr">${isAdd ? "+" : "-"}${exp.amount.toFixed(2)}</strong>
           </td>
-          <td class="dt" style="color:var(--muted);">${formatDateTime(exp.ts)}</td>
-          <td><button class="delete-btn" onclick="deleteExpense(${exp.id})">${dict.deleteBtn}</button></td>
+          <td class="dt" style="color:var(--muted);">${formatDateTime(exp.ts)}${exp.editedAt ? ` <span class="edited-tag">· ${dict.editedTag}</span>` : ""}</td>
+          <td style="white-space:nowrap;"><button class="edit-btn" onclick="editTransaction(${exp.id})">${dict.editBtn}</button><button class="delete-btn" onclick="confirmDelete(${exp.id})">${dict.deleteBtn}</button></td>
         `;
         logsBody.appendChild(tr);
       });
@@ -1779,6 +1926,39 @@
     document.getElementById("moreBtn").addEventListener("click", () => { logLimit += LOG_PAGE; render(); });
     document.getElementById("lessBtn").addEventListener("click", () => { logLimit = LOG_PAGE; render(); });
 
+    function b64ToBytes(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    async function deriveKey(password, salt) {
+      if (!window.crypto || !crypto.subtle) throw new Error(t().errCrypto);
+      const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
+      return crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt, iterations: 200000, hash: "SHA-256" },
+        km, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
+      );
+    }
+
+    async function encryptBackup(plainBytes, password) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveKey(password, salt);
+      const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plainBytes));
+      return {
+        app: "smart-budget", version: 2, enc: true,
+        salt: bytesToBase64(salt), iv: bytesToBase64(iv), data: bytesToBase64(ct)
+      };
+    }
+
+    async function decryptBackup(obj, password) {
+      const key = await deriveKey(password, b64ToBytes(obj.salt));
+      const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64ToBytes(obj.iv) }, key, b64ToBytes(obj.data));
+      return new TextDecoder().decode(pt);
+    }
+
     function parseBackup(text) {
       const obj = JSON.parse(text);
       const st = obj && obj.app === "smart-budget" ? obj.state : null;
@@ -1790,12 +1970,23 @@
 
     document.getElementById("exportBtn").addEventListener("click", async () => {
       try {
+        const vals = await showModal({
+          title: t().pwTitleExport,
+          fields: [
+            { id: "p1", label: t().pwLabel, type: "password" },
+            { id: "p2", label: t().pwLabel2, type: "password" }
+          ],
+          okText: t().exportBtn,
+          validate: v => v.p1.length < 4 ? t().errPwShort : (v.p1 !== v.p2 ? t().errPwMismatch : null)
+        });
+        if (!vals) return;
         const payload = { app: "smart-budget", version: 1, exportedAt: new Date().toISOString(), state };
-        const bytes = new TextEncoder().encode(JSON.stringify(payload));
+        const enc = await encryptBackup(new TextEncoder().encode(JSON.stringify(payload)), vals.p1);
+        const bytes = new TextEncoder().encode(JSON.stringify(enc));
         await deliverPdf(bytes, `smart-budget-backup-${dayStr(Date.now())}`, t().exportBtn, "application/json", ".json");
       } catch (err) {
         if (err && err.name === "AbortError") return;
-        alert(String(err && err.message || err));
+        alert(String((err && err.message) || err));
       }
     });
 
@@ -1809,7 +2000,27 @@
       input.value = "";
       if (!file) return;
       try {
-        const incoming = parseBackup(await file.text());
+        const obj = JSON.parse(await file.text());
+        let incoming;
+        if (obj && obj.enc) {
+          while (true) {
+            const vals = await showModal({
+              title: t().pwTitleImport,
+              fields: [{ id: "p", label: t().pwLabel, type: "password" }],
+              okText: t().importBtn,
+              validate: v => v.p ? null : t().errPwShort
+            });
+            if (!vals) return;
+            try {
+              incoming = parseBackup(await decryptBackup(obj, vals.p));
+              break;
+            } catch (_) {
+              alert(t().errPassword);
+            }
+          }
+        } else {
+          incoming = parseBackup(JSON.stringify(obj)); // نسخ قديمة غير مشفرة
+        }
         if (!confirm(t().confirmImport(state.expenses.length, incoming.expenses.length))) return;
         localStorage.setItem(STATE_KEY, JSON.stringify(incoming));
         state = loadState();
